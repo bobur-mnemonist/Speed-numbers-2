@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Memory Training</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #f4f7f6;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .controls {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+        input[type="number"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 100px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .btn-stop {
+            background-color: #e74c3c;
+        }
+        .btn-stop:hover {
+            background-color: #c0392b;
+        }
+        #timer {
+            font-size: 48px;
+            font-weight: bold;
+            color: #e67e22;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        #numberDisplay {
+            font-size: 20px;
+            letter-spacing: 3px;
+            line-height: 2;
+            text-align: justify;
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 300px;
+            font-family: 'Courier New', Courier, monospace;
+            border: 1px solid #bdc3c7;
+        }
+        .chunk {
+            display: inline-block;
+            margin-right: 15px;
+        }
+        .row {
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Number Memory Training</h1>
+        
+        <div class="controls">
+            <label for="digitCount"><strong>Total Digits:</strong></label>
+            <input type="number" id="digitCount" value="420" step="6" min="6" max="5000">
+            <button onclick="generateNumbers()">Start (5 Minutes)</button>
+            <button class="btn-stop" onclick="stopTimer()">Stop / Hide</button>
+        </div>
+
+        <div id="timer">05:00</div>
+        
+        <div id="numberDisplay">
+            Ready to train. Click Start to generate numbers...
+        </div>
+    </div>
+
+    <script>
+        let countdown;
+        const TIME_LIMIT = 5 * 60; // 5 minutes in seconds
+
+        function generateNumbers() {
+            clearInterval(countdown);
+            const count = parseInt(document.getElementById('digitCount').value);
+            const display = document.getElementById('numberDisplay');
+            
+            let htmlContent = '<div class="row">';
+            let chunk = "";
+            let digitsInRow = 0;
+
+            for (let i = 1; i <= count; i++) {
+                const randomDigit = Math.floor(Math.random() * 10);
+                chunk += randomDigit;
+
+                // Group by 6 digits
+                if (i % 6 === 0 || i === count) {
+                    htmlContent += `<span class="chunk">${chunk}</span>`;
+                    chunk = "";
+                    digitsInRow += 6;
+                }
+
+                // Break into a new row every 42 digits (7 chunks of 6) for readability
+                if (digitsInRow >= 42 && i !== count) {
+                    htmlContent += '</div><div class="row">';
+                    digitsInRow = 0;
+                }
+            }
+            htmlContent += '</div>';
+            
+            display.innerHTML = htmlContent;
+            startTimer(TIME_LIMIT);
+        }
+
+        function startTimer(seconds) {
+            const timerDisplay = document.getElementById('timer');
+            let remaining = seconds;
+            updateTimerUI(remaining, timerDisplay);
+
+            countdown = setInterval(() => {
+                remaining--;
+                updateTimerUI(remaining, timerDisplay);
+                
+                if (remaining <= 0) {
+                    clearInterval(countdown);
+                    timerDisplay.innerHTML = "00:00 - Time's Up!";
+                    document.getElementById('numberDisplay').innerHTML = "<strong>Time is up! Numbers are hidden. Try to recall them.</strong>";
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(countdown);
+            document.getElementById('numberDisplay').innerHTML = "<strong>Stopped. Numbers hidden.</strong>";
+        }
+
+        function updateTimerUI(seconds, element) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            element.innerHTML = `${m}:${s}`;
+        }
+    </script>
+
+</body>
+  </html>
+  
